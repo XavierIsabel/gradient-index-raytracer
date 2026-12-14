@@ -133,13 +133,16 @@ class Detector:
         return (-self.width / 2, self.width / 2, -self.height / 2, self.height / 2)
 
     def signed_distance(self, points: np.ndarray) -> np.ndarray:
+        """Distance of points from the plane along its normal."""
         return (points - self.center) @ self.normal
 
     def to_local(self, points: np.ndarray) -> np.ndarray:
+        """In-plane (u, v) of points relative to the centre."""
         rel = points - self.center
         return np.stack([rel @ self.u, rel @ self.v], axis=-1)
 
     def make_hits(self, positions, directions, opl, weights, ray_index, flags, max_eta, fresnel):
+        """The raw record of rays that reached the plane."""
         uv = self.to_local(positions)
         on = (np.abs(uv[:, 0]) <= self.width / 2) & (np.abs(uv[:, 1]) <= self.height / 2)
         return DetectorHits(
@@ -147,6 +150,7 @@ class Detector:
         )
 
     def _histogram(self, hits: DetectorHits, weights) -> np.ndarray:
+        """Sum of ``weights`` per pixel, shape (n_v, n_u)."""
         n_u, n_v = self.pixels
         img, _, _ = np.histogram2d(
             hits.uv[:, 1],

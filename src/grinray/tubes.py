@@ -22,6 +22,8 @@ _MAX_ANGLE = np.deg2rad(175.0)
 
 @dataclass
 class TubeStats:
+    """How the tubes of one image were deposited."""
+
     deposited: int
     dropped: int  # a corner ray did not reach the sensor
     distorted: int  # self-intersecting, concave or with a corner angle above 175°

@@ -33,6 +33,8 @@ _G_TOL = 1e-15  # absolute and relative tolerance of the root g
 
 @dataclass
 class GrinRodLens:
+    """A GRIN rod with n(ρ) = n0 (1 − g²ρ²/2): paraxial optics and its scene component."""
+
     n0: float
     g: float
     radius: float

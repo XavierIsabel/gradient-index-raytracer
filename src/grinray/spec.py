@@ -411,6 +411,7 @@ def _owner_errors(at: str, owner, uniform: bool) -> list[tuple[str, str]]:
 
 
 def preset_names() -> list[str]:
+    """Names of the built-in example specs."""
     folder = resources.files("grinray") / "presets"
     return sorted(
         p.name.removesuffix(".json") for p in folder.iterdir() if p.name.endswith(".json")
@@ -418,5 +419,6 @@ def preset_names() -> list[str]:
 
 
 def load_preset(name: str) -> SimulationSpec:
+    """A built-in example spec by name."""
     text = (resources.files("grinray") / "presets" / f"{name}.json").read_text()
     return SimulationSpec.from_json(text)

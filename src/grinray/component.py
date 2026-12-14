@@ -80,6 +80,8 @@ class SampledScalar:
 
 @dataclass
 class Species:
+    """One kind of matter in a component: its density and specific refraction fields."""
+
     density: object  # scalar field of ρ (kg/m³): evaluate(u, hessian) -> (v, g, H)
     k: object  # scalar field of K (m³/kg), usually K(lam, T, p) composed with T, p
     label: str = "species"
@@ -199,6 +201,7 @@ class Component:
         return self.lo, self.hi
 
     def contains(self, points: np.ndarray) -> np.ndarray:
+        """Which points lie in the box (faces included)."""
         return np.all((points >= self.lo) & (points <= self.hi), axis=-1)
 
     def state_at(self, points: np.ndarray):

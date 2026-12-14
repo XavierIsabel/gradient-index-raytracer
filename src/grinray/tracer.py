@@ -91,6 +91,8 @@ OPL = 6
 
 
 class RayStatus(IntEnum):
+    """Where a ray's trace stopped (ACTIVE while it runs)."""
+
     ACTIVE = 0
     DETECTED = 1
     BLOCKED = 2  # stopped by a stop (applied after the trace, grinray.imaging)
@@ -420,6 +422,7 @@ class _Rays:
 
     @classmethod
     def launch(cls, scene: Scene, rays: RayBundle, n_planes: int, h_max: float) -> _Rays:
+        """The state at launch: |p| = n(r), nothing recorded yet."""
         m = len(rays)
         y = np.zeros((m, 7))
         y[:, R] = rays.origins

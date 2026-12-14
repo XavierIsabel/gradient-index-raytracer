@@ -46,6 +46,8 @@ DEGENERATE_AREA = 1e-9  # launch quads smaller than this × the largest have no 
 
 
 class ValidityFlag(IntFlag):
+    """Per-ray bits: which checks the ray failed."""
+
     NONE = 0
     SLOW_VARIATION = 1
     DIFFRACTION = 2
@@ -114,6 +116,7 @@ class FeatureTracker:
         self.close(closing, s_now[uniform & self.open[idx]])
 
     def close(self, idx, s_now):
+        """End the open features of rays ``idx`` and keep the most restrictive one."""
         if idx.size == 0:
             return
         g = np.linalg.norm(self.g_acc[idx], axis=1)
@@ -142,6 +145,8 @@ class FeatureTracker:
 
 @dataclass
 class CrossingRegion:
+    """Quads that first crossed between the same two planes."""
+
     z_from: float
     z_to: float
     n_quads: int
@@ -183,6 +188,8 @@ class CrossingAnalysis:
 
 
 def _quad_corners(grid_index, quad_axes, n_rays):
+    """(Q, 4) ray ids at the corners of every grid quad along ``quad_axes``, counter-clockwise;
+    −1 where the grid has no ray."""
     shape = tuple(int(v) + 1 for v in grid_index.max(axis=0))
     ids = np.full(shape, -1, dtype=np.intp)
     ids[tuple(grid_index.T)] = np.arange(n_rays)
@@ -342,6 +349,7 @@ class ValidityReport:
 
     @property
     def problems(self) -> list[str]:
+        """One sentence per failed check: the verdict."""
         out = []
         if self.n_slow_variation:
             out.append(

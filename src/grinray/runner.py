@@ -39,6 +39,8 @@ class LineRun:
 
 @dataclass
 class Run:
+    """A spec traced at every wavelength line."""
+
     spec: SimulationSpec
     lines: list[LineRun]
     started: str  # ISO timestamp
@@ -58,6 +60,7 @@ class Run:
 
 
 def _run_line(spec, base_dir, line, display_planes) -> LineRun:
+    """Build and trace one wavelength line, its reference trace and its images."""
     built = build(spec, base_dir, line)
     planes = segment_planes(built.scene)
     shown = sorted(set(display_planes or []) | set(planes))

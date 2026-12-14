@@ -82,6 +82,7 @@ class Scene:
         self.p_ambient = STANDARD_PRESSURE  # Pa
 
     def add(self, component: Component) -> Component:
+        """Add a component; warns when its faces are ramps rather than matched to ambient."""
         if not isinstance(component, Component):
             raise TypeError(f"unsupported component {type(component).__name__}")
         if abs(component.n_ambient - self.n_ambient) > AMBIENT_MATCH_TOL:
@@ -192,12 +193,14 @@ class Scene:
         return cap
 
     def in_components(self, points: np.ndarray) -> np.ndarray:
+        """Which points lie in some component's box."""
         out = np.zeros(len(points), dtype=bool)
         for c in self.components:
             out |= c.contains(points)
         return out
 
     def content_bounds(self) -> tuple[np.ndarray, np.ndarray] | None:
+        """(lo, hi) corners of the box holding every component, or None."""
         if not self.components:
             return None
         return (np.min([c.lo for c in self.components], axis=0),

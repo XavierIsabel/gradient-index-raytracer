@@ -55,6 +55,8 @@ from grinray.spec import (
 from grinray.state import ConstantScalar, StateScalar
 from grinray.tracer import TraceOptions
 
+NEAR_X_AXIS = 0.9  # |cos| of the angle above which a plane normal counts as along x
+
 
 @dataclass
 class Built:
@@ -77,10 +79,12 @@ class Built:
 
 
 def _vec3(v) -> np.ndarray:
+    """A float 3-vector from a scalar or a sequence of three."""
     return np.broadcast_to(np.asarray(v, dtype=float), (3,)).copy()
 
 
 def _load_npy(path_text: str, base_dir: Path) -> np.ndarray:
+    """A 3D array from a .npy file, relative paths taken from ``base_dir``."""
     path = Path(path_text)
     if not path.is_absolute():
         path = base_dir / path
@@ -304,6 +308,7 @@ def _lam_warnings(conditions, lam: float, where: str) -> list[str]:
 
 
 def _ambient_conditions(a: AmbientSpec) -> list:
+    """(what, source, ranges, spec path) of every formula of the ambient."""
     if a.mode == "index":
         items = [("n", a.n_source, a.n_valid, "ambient.n_valid")]
     else:
@@ -325,6 +330,7 @@ def ambient_state(a: AmbientSpec) -> tuple[float, float]:
 
 
 def _ambient_range_warnings(a: AmbientSpec, T: float, p: float) -> list[tuple[str, str]]:
+    """(spec path, message) for every stated T or p range the ambient state lies outside."""
     out = []
     for what, source, ranges, path in _ambient_conditions(a):
         for r in outside([RangeSpec(**r) for r in ranges], "T", T, T):
@@ -367,7 +373,14 @@ def _source_size_errors(ss: SourceSpec) -> list[tuple[str, str]]:
     return out
 
 
+def _in_plane_axis(normal) -> tuple[int, int, int]:
+    """x as the in-plane u axis of a plane, or y when the normal lies close to x."""
+    n = _vec3(normal)
+    return (1, 0, 0) if abs(n[0]) < NEAR_X_AXIS * np.linalg.norm(n) else (0, 1, 0)
+
+
 def build_source(ss: SourceSpec) -> RayBundle:
+    """The ray bundle of a source spec."""
     if ss.kind == "collimated":
         return collimated_beam(
             ss.center, ss.direction, ss.width, ss.height, ss.n_u, ss.n_v, ss.power,
@@ -377,8 +390,7 @@ def build_source(ss: SourceSpec) -> RayBundle:
         return point_source(ss.center, ss.direction, ss.half_angle, ss.n_angle, ss.power)
     if ss.kind == "background":
         pattern = random_dot_pattern(ss.n_u, ss.n_v, ss.dot_fraction, seed=ss.seed)
-        d = _vec3(ss.direction)
-        up = (1, 0, 0) if abs(d[0]) < 0.9 * np.linalg.norm(d) else (0, 1, 0)
+        up = _in_plane_axis(ss.direction)
         return background_plane(
             ss.center, ss.direction, ss.width, ss.height, pattern, ss.cone_half_angle,
             ss.n_cone, aim_point=ss.aim_point, up=up, power=ss.power,
@@ -387,9 +399,9 @@ def build_source(ss: SourceSpec) -> RayBundle:
 
 
 def build_detector(ds: DetectorSpec) -> Detector:
+    """The sensor of a detector spec."""
     pixels = (int(ds.pixels[0]), int(ds.pixels[1]))
-    n = _vec3(ds.normal)
-    u_axis = (1, 0, 0) if abs(n[0]) < 0.9 * np.linalg.norm(n) else (0, 1, 0)
+    u_axis = _in_plane_axis(ds.normal)
     return Detector(ds.center, ds.normal, ds.width, ds.height, pixels, u_axis=u_axis,
                     placement="fixed position (from the spec)")  # fmt: skip
 

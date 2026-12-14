@@ -35,6 +35,8 @@ STOP_OPEN = 0.5  # stop check: transmission above which a point counts as open
 
 @dataclass
 class Stop:
+    """A thin plate at ``center`` that scales ray power by its transmission T(x, y)."""
+
     name: str
     center: np.ndarray
     transmission: Transmission
@@ -77,6 +79,8 @@ class Segments:
 
 
 def segments(result: TraceResult, rays: RayBundle, planes_z) -> Segments:
+    """Each ray's position and unit direction on the planes ``planes_z`` (recorded as
+    display planes by the trace)."""
     planes_z = np.asarray(sorted(planes_z), dtype=float)
     m = len(rays)
     states = np.full((m, len(planes_z), 6), np.nan)
@@ -113,6 +117,8 @@ def crossing_xy(seg: Segments, z: float) -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass
 class StopEffect:
+    """What the stops did to the rays."""
+
     factor: np.ndarray  # (M,) product of transmissions
     blocked_by: np.ndarray  # (M,) index of the stop that brought the power to 0, else -1
     crossings: list[np.ndarray]  # per stop (M, 2) world x, y (NaN where not crossed)
@@ -120,6 +126,7 @@ class StopEffect:
 
 
 def apply_stops(stops: list[Stop], seg: Segments) -> StopEffect:
+    """Multiply every ray's power by the transmission of each stop it crosses, in z order."""
     m = len(seg.launch)
     factor = np.ones(m)
     blocked = np.full(m, -1)
@@ -143,6 +150,8 @@ def apply_stops(stops: list[Stop], seg: Segments) -> StopEffect:
 
 @dataclass
 class StopCheck:
+    """Stop diffraction: the spread λ/W of a stop's opening against the object's deflection."""
+
     name: str
     width: float  # W = sqrt(area where T >= 1/2 within the light's footprint)
     spread: float  # lambda / W (rad)
@@ -162,6 +171,8 @@ class StopCheck:
 
 def stop_check(stop: Stop, crossings: np.ndarray, wavelength: float,
                median_deflection: float | None, n: int = STOP_SAMPLES) -> StopCheck:  # fmt: skip
+    """Opening W of ``stop`` over the light's footprint and whether its diffraction spread
+    λ/W exceeds the median deflection by the object."""
     pts = crossings[np.isfinite(crossings[:, 0])]
     if len(pts) == 0:
         return StopCheck(stop.name, float("nan"), float("nan"), median_deflection, False)
@@ -184,6 +195,8 @@ DISTORTED_TUBES_MAX = 0.01  # flag the image when more than this share of its tu
 
 @dataclass
 class Imaging:
+    """The sensor images of one line, with stops applied, and the checks on them."""
+
     image: np.ndarray
     effect: StopEffect
     reference_image: np.ndarray | None = None
