@@ -60,4 +60,3 @@ export interface Material { key: string; name: string; group: string; source: st
 export interface EosEntry { key: string; name: string; group: string; source: string; fill: Partial<Species> }
 export interface PresetInfo { key: string; name: string; description: string }
 export interface SavedInfo { name: string; title: string }
-export const STATUS = { 1: "detected", 3: "exited", 4: "failed", 5: "capped" } as Record<number, string>;
