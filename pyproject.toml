@@ -1,0 +1,53 @@
+[project]
+name = "gradient-index-raytracer"
+version = "0.1.0"
+description = "Ray tracing through 3D volumes whose refractive index varies smoothly, with built-in validity checks."
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+authors = [
+    { name = "Xavier Isabel" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.3",
+    "scipy>=1.18.1",
+    "sympy>=1.14.0",
+]
+
+[project.scripts]
+grinray = "grinray.cli:main"
+
+[project.optional-dependencies]
+server = [
+    "fastapi>=0.142.0",
+    "uvicorn>=0.54.0",
+]
+
+[tool.uv.build-backend]
+module-name = "grinray"
+
+[build-system]
+requires = ["uv_build>=0.9.28,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+app = [
+    "plotly>=7.1.0",
+    "streamlit>=1.64.0",
+]
+dev = [
+    "httpx2>=2.13.1",
+    "matplotlib>=3.11.2",
+    "playwright>=1.63.0",
+    "pytest>=9.1.1",
+    "ruff>=0.16.9",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: browser test, needs the built frontend and chromium"]
+addopts = "-m 'not e2e'"

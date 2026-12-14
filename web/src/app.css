@@ -1,0 +1,13 @@
+:root {
+  --bg: #16181d; --panel: #1f2229; --line: #343844; --text: #e4e6eb; --muted: #9aa0ab;
+  --accent: #5aa9ff; --error: #ff6b6b; --warn: #f2c14e; --ok: #5fd08a;
+  font: 13px/1.35 system-ui, sans-serif; color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+input, select, button, textarea { font: inherit; color: inherit; background: #262a33;
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+.muted { color: var(--muted); }
+.error { color: var(--error); }

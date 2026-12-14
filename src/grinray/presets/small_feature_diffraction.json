@@ -1,0 +1,158 @@
+{
+  "name": "Small feature: diffraction flag",
+  "description": "A 5 µm Gaussian bump: rays pass straight through, but 1 mm later the feature's diffraction would dominate. The diffraction check flags it.",
+  "ambient": {
+    "T": "293.15",
+    "p": "101325",
+    "mode": "index",
+    "n": "1.0",
+    "n_valid": [
+      {
+        "var": "lam",
+        "min": 1e-08,
+        "max": 0.001
+      },
+      {
+        "var": "T",
+        "min": 0.0,
+        "max": 10000.0
+      }
+    ],
+    "n_source": "vacuum",
+    "species": []
+  },
+  "components": [
+    {
+      "name": "5 um bump",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        6e-05,
+        6e-05,
+        6e-05
+      ],
+      "ramp": 4e-06,
+      "mode": "index",
+      "species": [
+        {
+          "label": "air (dry, 450 ppm CO₂)",
+          "rho": "1.225",
+          "rho_file": "",
+          "rho_valid": [],
+          "rho_source": "",
+          "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+          "K_valid": [
+            {
+              "var": "lam",
+              "min": 2.3e-07,
+              "max": 1.69e-06
+            },
+            {
+              "var": "T",
+              "min": 233.15,
+              "max": 373.15
+            },
+            {
+              "var": "p",
+              "min": 10000.0,
+              "max": 140000.0
+            }
+          ],
+          "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+          "K_assumes_rho": ""
+        }
+      ],
+      "n": "1.0 + 0.01*exp(-(x**2/(2*5e-06**2) + y**2/(2*5e-06**2) + z**2/(2*5e-06**2)))",
+      "file": "",
+      "spacing": null,
+      "under_test": true,
+      "T": "293.15",
+      "T_file": "",
+      "p": "101325",
+      "p_file": "",
+      "n_valid": [
+        {
+          "var": "lam",
+          "min": 5.5e-07,
+          "max": 5.5e-07
+        },
+        {
+          "var": "T",
+          "min": 293.15,
+          "max": 293.15
+        }
+      ],
+      "n_source": "preset design value"
+    }
+  ],
+  "source": {
+    "kind": "collimated",
+    "center": [
+      0,
+      0,
+      -4e-05
+    ],
+    "direction": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width": 2e-05,
+    "height": 2e-05,
+    "n_u": 9,
+    "n_v": 9,
+    "aperture": "rect",
+    "spread": 0.0,
+    "n_spread": 5,
+    "half_angle": 0.05,
+    "n_angle": 11,
+    "dot_fraction": 0.3,
+    "seed": 1,
+    "cone_half_angle": 0.02,
+    "n_cone": 5,
+    "aim_point": null,
+    "power": 1.0
+  },
+  "detector": {
+    "center": [
+      0,
+      0,
+      0.001
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width": 0.001,
+    "height": 0.001,
+    "pixels": [
+      32,
+      32
+    ]
+  },
+  "checkpoints": [],
+  "options": {
+    "opl_tol": null,
+    "position_tol": null,
+    "momentum_tol": 1e-09,
+    "path_scale": null,
+    "h_max": null,
+    "eta_max": 0.01,
+    "diffraction_phase_min": 0.1,
+    "caustic_tol": 0.01,
+    "noise_max": 0.1,
+    "max_iterations": 200000
+  },
+  "version": 3,
+  "stops": [],
+  "wavelengths": [
+    {
+      "lam": 5.5e-07,
+      "weight": 1
+    }
+  ]
+}

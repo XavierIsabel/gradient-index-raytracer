@@ -1,0 +1,250 @@
+{
+  "name": "Hot plume, focused on the background",
+  "description": "Background-oriented schlieren: a dotted background 30 cm behind a 600 K hot-air plume, seen through a GRIN lens (f = 100 mm) 25 cm after the plume. The sensor is focused on the background.",
+  "ambient": {
+    "T": "300.0",
+    "p": "101325.0",
+    "mode": "species",
+    "n": "1.0",
+    "n_valid": [],
+    "n_source": "",
+    "species": [
+      {
+        "label": "air (dry, 450 ppm CO₂)",
+        "rho": "p*0.0289641/(8.314462618*T)",
+        "rho_file": "",
+        "rho_valid": [
+          {
+            "var": "T",
+            "min": 150,
+            "max": 1000
+          }
+        ],
+        "rho_source": "ideal gas",
+        "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+        "K_valid": [
+          {
+            "var": "lam",
+            "min": 2.3e-07,
+            "max": 1.69e-06
+          },
+          {
+            "var": "T",
+            "min": 233.15,
+            "max": 373.15
+          },
+          {
+            "var": "p",
+            "min": 10000.0,
+            "max": 140000.0
+          }
+        ],
+        "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+        "K_assumes_rho": ""
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "plume",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "ramp": 0.004,
+      "mode": "species",
+      "species": [
+        {
+          "label": "air (dry, 450 ppm CO₂)",
+          "rho": "p*0.0289641/(8.314462618*T)",
+          "rho_file": "",
+          "rho_valid": [
+            {
+              "var": "T",
+              "min": 150,
+              "max": 1000
+            }
+          ],
+          "rho_source": "ideal gas",
+          "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+          "K_valid": [
+            {
+              "var": "lam",
+              "min": 2.3e-07,
+              "max": 1.69e-06
+            },
+            {
+              "var": "T",
+              "min": 233.15,
+              "max": 373.15
+            },
+            {
+              "var": "p",
+              "min": 10000.0,
+              "max": 140000.0
+            }
+          ],
+          "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+          "K_assumes_rho": ""
+        }
+      ],
+      "n": "1.0",
+      "file": "",
+      "spacing": null,
+      "under_test": true,
+      "T": "300.0 + (600.0 - 300.0)*exp(-(x**2/(2*0.015**2) + y**2/(2*0.015**2) + z**2/(2*0.015**2)))",
+      "T_file": "",
+      "p": "101325.0",
+      "p_file": "",
+      "n_valid": [],
+      "n_source": ""
+    },
+    {
+      "name": "GRIN rod 0",
+      "center": [
+        0,
+        0,
+        0.26
+      ],
+      "size": [
+        0.025,
+        0.025,
+        0.020050000000000002
+      ],
+      "ramp": 5e-05,
+      "mode": "index",
+      "species": [
+        {
+          "label": "air (dry, 450 ppm CO₂)",
+          "rho": "1.225",
+          "rho_file": "",
+          "rho_valid": [],
+          "rho_source": "",
+          "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+          "K_valid": [
+            {
+              "var": "lam",
+              "min": 2.3e-07,
+              "max": 1.69e-06
+            },
+            {
+              "var": "T",
+              "min": 233.15,
+              "max": 373.15
+            },
+            {
+              "var": "p",
+              "min": 10000.0,
+              "max": 140000.0
+            }
+          ],
+          "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+          "K_assumes_rho": ""
+        }
+      ],
+      "n": "1.5*(1 - 18.46977511661926**2*(x**2 + y**2)/2)",
+      "file": "",
+      "spacing": null,
+      "under_test": false,
+      "T": "293.15",
+      "T_file": "",
+      "p": "101325",
+      "p_file": "",
+      "n_valid": [
+        {
+          "var": "lam",
+          "min": 5.5e-07,
+          "max": 5.5e-07
+        },
+        {
+          "var": "T",
+          "min": 293.15,
+          "max": 293.15
+        }
+      ],
+      "n_source": "preset design value"
+    }
+  ],
+  "source": {
+    "kind": "background",
+    "center": [
+      0,
+      0,
+      -0.3
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "width": 0.12,
+    "height": 0.12,
+    "n_u": 32,
+    "n_v": 32,
+    "aperture": "rect",
+    "spread": 0,
+    "n_spread": 5,
+    "half_angle": 0.05,
+    "n_angle": 11,
+    "dot_fraction": 0.3,
+    "seed": 1,
+    "cone_half_angle": 0.022723360841641067,
+    "n_cone": 5,
+    "aim_point": [
+      0,
+      0,
+      0.25
+    ],
+    "power": 1
+  },
+  "detector": {
+    "center": [
+      0,
+      0,
+      0.3851486114908183
+    ],
+    "normal": [
+      0,
+      0,
+      1
+    ],
+    "width": 0.026272841276950922,
+    "height": 0.026272841276950922,
+    "pixels": [
+      48,
+      48
+    ]
+  },
+  "stops": [],
+  "checkpoints": [
+    0.06,
+    0.12,
+    0.18,
+    0.24
+  ],
+  "options": {
+    "opl_tol": null,
+    "position_tol": null,
+    "momentum_tol": 1e-09,
+    "path_scale": null,
+    "h_max": null,
+    "eta_max": 0.01,
+    "diffraction_phase_min": 0.1,
+    "caustic_tol": 0.01,
+    "noise_max": 0.1,
+    "max_iterations": 200000
+  },
+  "version": 3,
+  "wavelengths": [
+    {
+      "lam": 5.5e-07,
+      "weight": 1
+    }
+  ]
+}

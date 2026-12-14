@@ -1,0 +1,163 @@
+{
+  "name": "Ray bending in a Gaussian bump",
+  "description": "A line of parallel rays crosses a Gaussian region of higher index and bends toward its centre, like a weak converging lens.",
+  "ambient": {
+    "T": "293.15",
+    "p": "101325",
+    "mode": "index",
+    "n": "1.0",
+    "n_valid": [
+      {
+        "var": "lam",
+        "min": 1e-08,
+        "max": 0.001
+      },
+      {
+        "var": "T",
+        "min": 0.0,
+        "max": 10000.0
+      }
+    ],
+    "n_source": "vacuum",
+    "species": []
+  },
+  "components": [
+    {
+      "name": "bump",
+      "center": [
+        0.0,
+        0.0,
+        0.02
+      ],
+      "size": [
+        0.024,
+        0.024,
+        0.04
+      ],
+      "ramp": 0.002,
+      "T": "293.15",
+      "T_file": "",
+      "p": "101325",
+      "p_file": "",
+      "mode": "index",
+      "species": [
+        {
+          "label": "air (dry, 450 ppm CO₂)",
+          "rho": "1.225",
+          "rho_file": "",
+          "rho_valid": [],
+          "rho_source": "",
+          "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+          "K_valid": [
+            {
+              "var": "lam",
+              "min": 2.3e-07,
+              "max": 1.69e-06
+            },
+            {
+              "var": "T",
+              "min": 233.15,
+              "max": 373.15
+            },
+            {
+              "var": "p",
+              "min": 10000.0,
+              "max": 140000.0
+            }
+          ],
+          "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+          "K_assumes_rho": ""
+        }
+      ],
+      "n": "1.0 + 0.01*exp(-(x**2/(2*0.004**2) + y**2/(2*0.004**2) + z**2/(2*0.004**2)))",
+      "n_valid": [
+        {
+          "var": "lam",
+          "min": 5.5e-07,
+          "max": 5.5e-07
+        },
+        {
+          "var": "T",
+          "min": 293.15,
+          "max": 293.15
+        }
+      ],
+      "n_source": "preset design value",
+      "file": "",
+      "spacing": null,
+      "under_test": true,
+      "shape": "box",
+      "front": "",
+      "back": "",
+      "region": "",
+      "surface": "smooth"
+    }
+  ],
+  "source": {
+    "kind": "collimated",
+    "center": [
+      0,
+      0,
+      -0.005
+    ],
+    "direction": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width": 0.016,
+    "height": 0.0,
+    "n_u": 15,
+    "n_v": 1,
+    "aperture": "rect",
+    "spread": 0.0,
+    "n_spread": 5,
+    "half_angle": 0.05,
+    "n_angle": 11,
+    "dot_fraction": 0.3,
+    "seed": 1,
+    "cone_half_angle": 0.02,
+    "n_cone": 5,
+    "aim_point": null,
+    "power": 1.0
+  },
+  "detector": {
+    "center": [
+      0,
+      0,
+      0.06
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width": 0.05,
+    "height": 0.05,
+    "pixels": [
+      64,
+      64
+    ]
+  },
+  "stops": [],
+  "checkpoints": [],
+  "wavelengths": [
+    {
+      "lam": 5.5e-07,
+      "weight": 1
+    }
+  ],
+  "options": {
+    "opl_tol": null,
+    "position_tol": null,
+    "momentum_tol": 1e-09,
+    "path_scale": null,
+    "h_max": null,
+    "eta_max": 0.01,
+    "diffraction_phase_min": 0.1,
+    "caustic_tol": 0.01,
+    "noise_max": 0.1,
+    "max_iterations": 200000
+  },
+  "version": 3
+}

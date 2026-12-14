@@ -1,0 +1,228 @@
+{
+  "name": "Phase object: BOS",
+  "description": "A dotted screen 20 cm behind a weak Gaussian bump (object under test), imaged by a GRIN rod focused on the screen. Sensor view, motion tab: how far each part of the dot pattern moves (background-oriented schlieren).",
+  "ambient": {
+    "T": "293.15",
+    "p": "101325",
+    "mode": "index",
+    "n": "1.0",
+    "n_valid": [
+      {
+        "var": "lam",
+        "min": 1e-08,
+        "max": 0.001
+      },
+      {
+        "var": "T",
+        "min": 0.0,
+        "max": 10000.0
+      }
+    ],
+    "n_source": "vacuum",
+    "species": []
+  },
+  "components": [
+    {
+      "name": "bump",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.024,
+        0.024,
+        0.024
+      ],
+      "ramp": 0.001,
+      "mode": "index",
+      "species": [
+        {
+          "label": "air (dry, 450 ppm CO₂)",
+          "rho": "1.225",
+          "rho_file": "",
+          "rho_valid": [],
+          "rho_source": "",
+          "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+          "K_valid": [
+            {
+              "var": "lam",
+              "min": 2.3e-07,
+              "max": 1.69e-06
+            },
+            {
+              "var": "T",
+              "min": 233.15,
+              "max": 373.15
+            },
+            {
+              "var": "p",
+              "min": 10000.0,
+              "max": 140000.0
+            }
+          ],
+          "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+          "K_assumes_rho": ""
+        }
+      ],
+      "n": "1.0 + 2e-4*exp(-(x**2 + y**2 + z**2)/(2*0.003**2))",
+      "file": "",
+      "spacing": null,
+      "under_test": true,
+      "T": "293.15",
+      "T_file": "",
+      "p": "101325",
+      "p_file": "",
+      "n_valid": [
+        {
+          "var": "lam",
+          "min": 5.5e-07,
+          "max": 5.5e-07
+        },
+        {
+          "var": "T",
+          "min": 293.15,
+          "max": 293.15
+        }
+      ],
+      "n_source": "preset design value"
+    },
+    {
+      "name": "GRIN rod",
+      "center": [
+        0.0,
+        0.0,
+        0.11
+      ],
+      "size": [
+        0.01,
+        0.01,
+        0.020050000000000002
+      ],
+      "ramp": 5e-05,
+      "mode": "index",
+      "species": [
+        {
+          "label": "air (dry, 450 ppm CO₂)",
+          "rho": "1.225",
+          "rho_file": "",
+          "rho_valid": [],
+          "rho_source": "",
+          "K": "((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 - 1)/(((1 + 0.05792105/(238.0185 - (1/(lam*1e6)**2)) + 0.00167917/(57.362 - (1/(lam*1e6)**2)))**2 + 2)*1.2249654789717297)",
+          "K_valid": [
+            {
+              "var": "lam",
+              "min": 2.3e-07,
+              "max": 1.69e-06
+            },
+            {
+              "var": "T",
+              "min": 233.15,
+              "max": 373.15
+            },
+            {
+              "var": "p",
+              "min": 10000.0,
+              "max": 140000.0
+            }
+          ],
+          "K_source": "Ciddor 1996, Appl. Opt. 35, 1566 (standard air, 15 °C, 101325 Pa); K from the ideal-gas density of standard air (compressibility, ~4e-4 of n−1, cancels when ρ is also ideal-gas)",
+          "K_assumes_rho": ""
+        }
+      ],
+      "n": "1.5*(1 - 26.43418987325748**2*(x**2 + y**2)/2)",
+      "file": "",
+      "spacing": null,
+      "under_test": false,
+      "surface": "sharp",
+      "T": "293.15",
+      "T_file": "",
+      "p": "101325",
+      "p_file": "",
+      "n_valid": [
+        {
+          "var": "lam",
+          "min": 5.5e-07,
+          "max": 5.5e-07
+        },
+        {
+          "var": "T",
+          "min": 293.15,
+          "max": 293.15
+        }
+      ],
+      "n_source": "preset design value"
+    }
+  ],
+  "source": {
+    "kind": "background",
+    "center": [
+      0,
+      0,
+      -0.2
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "width": 0.03,
+    "height": 0.03,
+    "n_u": 20,
+    "n_v": 20,
+    "aperture": "rect",
+    "spread": 0.0,
+    "n_spread": 5,
+    "half_angle": 0.05,
+    "n_angle": 11,
+    "dot_fraction": 0.5,
+    "seed": 3,
+    "cone_half_angle": 0.013332543294145677,
+    "n_cone": 5,
+    "aim_point": [
+      0.0,
+      0.0,
+      0.1
+    ],
+    "power": 1.0
+  },
+  "detector": {
+    "center": [
+      0,
+      0,
+      0.17290778658650655
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width": 0.005840520735030652,
+    "height": 0.005840520735030652,
+    "pixels": [
+      32,
+      32
+    ]
+  },
+  "stops": [],
+  "checkpoints": [],
+  "options": {
+    "opl_tol": null,
+    "position_tol": null,
+    "momentum_tol": 1e-09,
+    "path_scale": null,
+    "h_max": null,
+    "eta_max": 0.01,
+    "diffraction_phase_min": 0.1,
+    "caustic_tol": 0.01,
+    "noise_max": 0.1,
+    "max_iterations": 200000
+  },
+  "version": 3,
+  "wavelengths": [
+    {
+      "lam": 5.5e-07,
+      "weight": 1
+    }
+  ]
+}
