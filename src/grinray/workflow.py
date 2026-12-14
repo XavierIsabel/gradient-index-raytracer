@@ -51,10 +51,15 @@ class Workflow:
     stages: list[Stage] = field(default_factory=list)
     edges: list[tuple[str, str, str]] = field(default_factory=list)  # (from, to, data)
 
-    def add(self, stage: Stage, after: str | list[str] | None = None, data: str = "") -> Stage:
+    def add(
+        self, stage: Stage, after: str | list[str] | None = None, data: str | list[str] = ""
+    ) -> Stage:
+        """Append ``stage`` with an edge from each stage in ``after``, labelled by ``data``
+        (one label for all edges, or one per edge)."""
         self.stages.append(stage)
-        for src in [after] if isinstance(after, str) else after or []:
-            self.edges.append((src, stage.key, data))
+        sources = [after] if isinstance(after, str) else list(after or [])
+        labels = [data] * len(sources) if isinstance(data, str) else data
+        self.edges += [(src, stage.key, label) for src, label in zip(sources, labels, strict=True)]
         return stage
 
     def to_dict(self) -> dict:
