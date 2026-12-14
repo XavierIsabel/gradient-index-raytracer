@@ -286,7 +286,6 @@ class ValidityReport:
     n_diffraction: int
     crossing: CrossingAnalysis | None
     pixel_stats: object | None
-    lens_notes: list[str]
     scene_notes: list[str]
     noise_max: float = 0.1
     n_sharp_crossings: int = 0  # refractions / reflections at sharp surfaces
@@ -328,7 +327,6 @@ class ValidityReport:
             "n_curved_crossings": self.n_curved_crossings,
             "state_range_problems": list(self.state_range_problems),
             "n_state_range": self.n_state_range,
-            "lens_notes": list(self.lens_notes),
             "scene_notes": list(self.scene_notes),
             "problems": self.problems,
             "text": str(self),
@@ -379,7 +377,6 @@ class ValidityReport:
                 f"{self.n_diffraction} rays flagged"
             ),
         ]
-        lines += [f"    {note}" for note in self.lens_notes]
         lines.append(
             "[c] crossings: " + (str(self.crossing) if self.crossing is not None else "not run "
                                  "(needs checkpoint planes and a structured ray grid)")

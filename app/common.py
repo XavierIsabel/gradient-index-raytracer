@@ -221,8 +221,6 @@ def render_report(report, title="Validity report") -> None:
     ]
     table += "\n".join("| " + " | ".join(c) + " |" for c in cells)
     st.markdown(table)
-    for note in r["lens_notes"]:
-        st.info(note, icon="🔍")
     problems = r["problems"]
     if problems:
         st.warning("**Verdict:** " + "; ".join(problems), icon="⚠️")
