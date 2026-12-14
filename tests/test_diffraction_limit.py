@@ -5,7 +5,8 @@ import pytest
 
 from grinray import Detector, RayBundle, Scene, TraceOptions, trace
 from grinray.imaging import analyze, diffraction_limit, segments
-from grinray.spec import load_preset, preset_names, run
+from grinray.runner import run
+from grinray.spec import load_preset, preset_names
 from grinray.validity import ValidityFlag
 
 LAM = 550e-9

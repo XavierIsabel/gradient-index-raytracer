@@ -32,7 +32,7 @@ class OverlapError(ValueError):
         super().__init__(message)
 
 
-def _check_overlap(scene: Scene, component: Component) -> None:
+def check_overlap(scene: Scene, component: Component) -> None:
     """Raise OverlapError if ``component``'s box overlaps one already in ``scene``."""
     lo, hi = component.bounds
     for j, other in enumerate(scene.components):
@@ -78,7 +78,7 @@ class Scene:
         self.blend_tol = blend_tol
         self.components: list[Component] = []
         self.notes: list[str] = []
-        self.T_ambient = ROOM_TEMPERATURE  # K, set by spec.build
+        self.T_ambient = ROOM_TEMPERATURE  # K, set by grinray.build
         self.p_ambient = STANDARD_PRESSURE  # Pa
 
     def add(self, component: Component) -> Component:
@@ -86,7 +86,7 @@ class Scene:
             raise TypeError(f"unsupported component {type(component).__name__}")
         if abs(component.n_ambient - self.n_ambient) > AMBIENT_MATCH_TOL:
             raise ValueError("component n_ambient must equal the scene's n_ambient")
-        _check_overlap(self, component)
+        check_overlap(self, component)
         mismatch = component.face_mismatch()
         if mismatch > self.blend_tol:
             msg = (

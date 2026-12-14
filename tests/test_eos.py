@@ -3,10 +3,11 @@
 import numpy as np
 import pytest
 
+from grinray.build import build
 from grinray.eos import EOS, linear_expansion_params, linear_in_T
 from grinray.expr import compile_state
 from grinray.materials import CATALOGUE, R_GAS, linear_expansion
-from grinray.spec import SimulationSpec, build, load_preset
+from grinray.spec import SimulationSpec, load_preset
 
 ORIGIN = np.zeros((1, 3))
 

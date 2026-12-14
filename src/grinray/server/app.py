@@ -19,8 +19,10 @@ from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from grinray.build import build
 from grinray.eos import EOS
 from grinray.materials import CATALOGUE, disperses_like
+from grinray.runner import run
 from grinray.scene import ComponentError
 from grinray.server.preview import (
     PLANES,
@@ -33,7 +35,7 @@ from grinray.server.preview import (
     volume,
     xy_slice,
 )
-from grinray.spec import SimulationSpec, SpecError, build, load_preset, preset_names, run
+from grinray.spec import SimulationSpec, SpecError, load_preset, preset_names
 from grinray.store import save_run, slug
 from grinray.tubes import ray_families, tube_corners, tube_power
 

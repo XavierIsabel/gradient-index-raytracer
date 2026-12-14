@@ -29,7 +29,8 @@ from pathlib import Path
 
 import numpy as np
 
-from grinray.spec import Run, SimulationSpec
+from grinray.runner import Run
+from grinray.spec import SimulationSpec
 from grinray.workflow import Workflow
 
 DEFAULT_SIM_DIR = Path("simulations")

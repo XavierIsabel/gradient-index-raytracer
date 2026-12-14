@@ -13,7 +13,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from grinray.spec import SimulationSpec, load_preset, preset_names, run
+from grinray.runner import run
+from grinray.spec import SimulationSpec, load_preset, preset_names
 from grinray.store import DEFAULT_RUN_DIR, list_runs, save_run, save_spec
 
 

@@ -56,7 +56,8 @@ uv run grinray run grin_lens_focus      # run one, print its validity report, sa
 From Python
 
 ```python
-from grinray.spec import load_preset, run
+from grinray.runner import run
+from grinray.spec import load_preset
 
 spec = load_preset("ray_bending_bump")
 spec.components[0].n = "1.0 + 0.02*exp(-(x**2 + y**2 + z**2)/(2*0.004**2))"
@@ -132,7 +133,9 @@ src/grinray/
 ├── lens.py       GRIN rod helper (paraxial focal length, image plane)
 ├── imaging.py    stops, reference comparison, sensor diffraction limit
 ├── tubes.py      sensor images from ray tubes
-├── spec.py       SimulationSpec (JSON), validation, build, run
+├── spec.py       SimulationSpec (JSON), validation, presets
+├── build.py      a spec turned into scene, rays, sensor and stops
+├── runner.py     run: trace every wavelength line, reference trace, imaging
 ├── workflow.py   the run's self-description
 ├── cli.py        the grinray command
 ├── server/       FastAPI backend of the scene editor

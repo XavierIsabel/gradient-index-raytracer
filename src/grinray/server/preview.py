@@ -13,8 +13,8 @@ import base64
 
 import numpy as np
 
+from grinray.build import Built
 from grinray.scene import Scene
-from grinray.spec import Built
 
 MARGIN = 0.10
 MIN_SPAN = 1e-3

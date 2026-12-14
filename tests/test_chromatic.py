@@ -8,7 +8,8 @@ import pytest
 from grinray import Component, ExpressionScalar
 from grinray.expr import compile_state
 from grinray.materials import CATALOGUE
-from grinray.spec import LineSpec, load_preset, run
+from grinray.runner import run
+from grinray.spec import LineSpec, load_preset
 from tests.test_sharp import run as trace_components
 
 LINES = (486.13e-9, 587.56e-9, 656.27e-9)  # F, d, C (vacuum wavelengths here)

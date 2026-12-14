@@ -122,7 +122,8 @@ def test_rays_travelling_backwards_are_counted_on_a_real_trace():
 
 
 def test_run_images_are_tube_images_and_uniform_for_a_uniform_beam():
-    from grinray.spec import DetectorSpec, SimulationSpec, SourceSpec, run
+    from grinray.runner import run
+    from grinray.spec import DetectorSpec, SimulationSpec, SourceSpec
 
     s = SimulationSpec(components=[], source=SourceSpec(kind="collimated", center=[0, 0, 0],
                        width=0.025, height=0.025, n_u=10, n_v=10),
@@ -136,14 +137,16 @@ def test_run_images_are_tube_images_and_uniform_for_a_uniform_beam():
 
 
 def test_a_line_of_rays_falls_back_to_hits():  # Review Focus 3
-    from grinray.spec import load_preset, run
+    from grinray.runner import run
+    from grinray.spec import load_preset
 
     im = run(load_preset("ray_bending_bump")).first.imaging
     assert im.image_model.startswith("ray hits") and "line" in im.image_model
 
 
 def test_all_rays_blocked_gives_a_zero_image():  # Review Focus 5
-    from grinray.spec import StopSpec, load_preset, run
+    from grinray.runner import run
+    from grinray.spec import StopSpec, load_preset
 
     s = load_preset("grin_lens_focus")
     s.stops = [StopSpec(name="wall", center=[0, 0, 0.03], transmission="0")]
@@ -152,7 +155,8 @@ def test_all_rays_blocked_gives_a_zero_image():  # Review Focus 5
 
 
 def test_tube_image_has_the_same_orientation_as_the_hit_histogram():
-    from grinray.spec import DetectorSpec, SimulationSpec, SourceSpec, run
+    from grinray.runner import run
+    from grinray.spec import DetectorSpec, SimulationSpec, SourceSpec
 
     s = SimulationSpec(components=[], source=SourceSpec(kind="collimated", center=[0.004, -0.006, 0],
                        width=0.002, height=0.002, n_u=1 + 1, n_v=2),
@@ -184,7 +188,7 @@ GAUSS = "exp(-(x**2 + y**2 + z**2)/(2*0.004**2))"
 
 
 def test_lost_light_is_flagged():
-    from grinray.spec import run
+    from grinray.runner import run
 
     im = run(_bump_spec(f"1 + 0.5*{GAUSS}")).first.imaging
     st = im.tube_stats
@@ -197,7 +201,7 @@ def test_lost_light_is_flagged():
 
 
 def test_too_few_tubes_is_flagged():
-    from grinray.spec import run
+    from grinray.runner import run
 
     coarse = run(_bump_spec(f"1 + 0.0001*{GAUSS}", n_u=2)).first.imaging
     assert coarse.tube_stats.deposited == 4

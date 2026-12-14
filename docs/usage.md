@@ -131,7 +131,8 @@ uv run grinray serve                                    # the scene editor
 **From Python:**
 
 ```python
-from grinray.spec import SimulationSpec, load_preset, run
+from grinray.runner import run
+from grinray.spec import SimulationSpec, load_preset
 from grinray.store import save_run, load_run
 
 spec = load_preset("ray_bending_bump")

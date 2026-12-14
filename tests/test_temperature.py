@@ -3,18 +3,11 @@
 import numpy as np
 import pytest
 
+from grinray.build import build
 from grinray.materials import CATALOGUE
 from grinray.ranges import pair_mismatch
-from grinray.spec import (
-    AmbientSpec,
-    RangeSpec,
-    SimulationSpec,
-    SpecError,
-    SpeciesSpec,
-    build,
-    load_preset,
-    run,
-)
+from grinray.runner import run
+from grinray.spec import AmbientSpec, RangeSpec, SimulationSpec, SpecError, SpeciesSpec, load_preset
 from grinray.validity import ValidityFlag
 
 # SCHOTT N-BK7 data sheet (TIE-19 coefficients), typed here independently of materials.py

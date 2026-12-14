@@ -6,8 +6,10 @@ import json
 import numpy as np
 import pytest
 
+from grinray.build import build
 from grinray.cli import main as cli
 from grinray.materials import CATALOGUE
+from grinray.runner import run
 from grinray.spec import (
     AmbientSpec,
     ComponentSpec,
@@ -16,10 +18,8 @@ from grinray.spec import (
     SimulationSpec,
     SpecError,
     SpeciesSpec,
-    build,
     load_preset,
     preset_names,
-    run,
     validate,
 )
 from grinray.store import list_runs, load_run, save_run, save_spec, slug

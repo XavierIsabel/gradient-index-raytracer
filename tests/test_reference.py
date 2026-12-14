@@ -5,6 +5,7 @@ import copy
 import numpy as np
 import pytest
 
+from grinray.build import build
 from grinray.materials import CATALOGUE
 from grinray.spec import (
     ComponentSpec,
@@ -13,7 +14,6 @@ from grinray.spec import (
     SpecError,
     SpeciesSpec,
     at_rest,
-    build,
     load_preset,
     preset_names,
     validate,
@@ -174,7 +174,7 @@ def n_at(T: float) -> float:
 
 
 def test_heated_plate_against_its_at_rest_state():
-    from grinray.spec import run
+    from grinray.runner import run
 
     G, t = 100.0, 0.01  # K/m across x, plate thickness (m)
     loaded = run(plate_spec(f"293.15 + {G}*x", reference={"T": "293.15"})).first
@@ -191,7 +191,7 @@ def test_heated_plate_against_its_at_rest_state():
 
 
 def test_the_workflow_says_what_the_reference_is():
-    from grinray.spec import run
+    from grinray.runner import run
 
     stage = run(bump_spec({"n": "1.0"})).first.result.workflow.stage("reference")
     assert stage.params == {"bump": "at-rest state (n)"}
@@ -221,7 +221,7 @@ def test_at_rest_face_mismatch_is_warned_about():
 
 
 def test_problems_of_the_reference_trace_are_reported():
-    from grinray.spec import run
+    from grinray.runner import run
 
     warnings_ = run(air_bump_spec({"T": "150"})).first.warnings
     assert any(w.startswith("reference trace: ") for w in warnings_)
@@ -237,7 +237,7 @@ def test_a_heated_fused_silica_plate_tilts_light_by_t_dn_dT_G():
     """Fused silica's dn/dT at 20 °C (8.66e-6/K at 550 nm, Waxler & Cleek) barely changes
     over the plate's ±0.5 K, so the tilt of the 100 K/m plate is t·dn/dT·G; N-BK7 tilts
     about 5.8x less."""
-    from grinray.spec import run
+    from grinray.runner import run
 
     tilt = {}
     for glass in ("nbk7", "fused_silica"):

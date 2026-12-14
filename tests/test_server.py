@@ -5,6 +5,7 @@ import json
 import numpy as np
 import pytest
 
+from grinray.build import build
 from grinray.materials import CATALOGUE
 from grinray.server.preview import (
     MAX_PIXELS,
@@ -16,7 +17,7 @@ from grinray.server.preview import (
     volume,
     xy_slice,
 )
-from grinray.spec import build, load_preset
+from grinray.spec import load_preset
 
 
 def test_extent_covers_components_source_and_sensor_with_margin():
