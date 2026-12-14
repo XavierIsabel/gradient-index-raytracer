@@ -27,6 +27,8 @@ from grinray.component import Component, ExpressionScalar
 
 # Largest g*L on the first increasing branch of g*sin(g*L): tan(x) = -x.
 _GL_MAX = 2.028757838110434
+_G_BRACKET_MIN = 1e-12  # × 1/L: lower end of the search for g (g = 0 is a trivial root)
+_G_TOL = 1e-15  # absolute and relative tolerance of the root g
 
 
 @dataclass
@@ -77,7 +79,7 @@ class GrinRodLens:
                 f"focal length {focal_length} m is shorter than any rod of length {length} m "
                 f"and n0={n0} can reach"
             )
-        g = brentq(power, 1e-12 / length, g_hi, xtol=1e-15, rtol=1e-15)
+        g = brentq(power, _G_BRACKET_MIN / length, g_hi, xtol=_G_TOL, rtol=_G_TOL)
         return cls(n0, g, radius, length, z_entry, ramp, n_ambient, axis_xy, focal_length)
 
     # --- geometry -----------------------------------------------------------

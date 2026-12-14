@@ -10,6 +10,9 @@ import sympy as sp
 from grinray.expr import STATE_NAMES, ExpressionError, normalise, parse
 
 GRID = 17  # odd: the box centre is a grid point
+FINE = 1025  # points along one axis when the GRID³ grid misses a thin shape
+BOUNDARY_TOL = 1e-9  # × box size: points this far outside the shape still lie on its boundary
+UNIFORM_T_TOL = 1e-9  # K: a T span or offset smaller than this is no change
 
 
 def outside(ranges, var: str, lo: float, hi: float) -> list:
@@ -26,10 +29,8 @@ def format_range(var: str, lo: float, hi: float) -> str:
     return f"{var} {lo:.3g}–{hi:.3g} Pa"
 
 
-FINE = 1025  # points along one axis when the k³ grid misses a thin shape
-
-
 def _grid(k: tuple[int, int, int]) -> np.ndarray:
+    """Points of a k[0] × k[1] × k[2] grid over the unit box centred on 0, shape (N, 3)."""
     axes = [np.linspace(-0.5, 0.5, n) for n in k]
     return np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3)
 
@@ -40,7 +41,7 @@ def state_span(comp, k: int = GRID) -> dict[str, tuple[float, float]]:
 
     If no grid point lies there (a shape thinner than the grid spacing), the grid is refined
     to ``FINE`` points along each axis in turn. Empty: nothing could be sampled."""
-    tol = 1e-9 * float(np.max(comp.size))
+    tol = BOUNDARY_TOL * float(np.max(comp.size))
     Tf, pf = comp.state_fields
     tries = [(k, k, k)] + [tuple(FINE if a == b else k for b in range(3)) for a in range(3)]
     inside = []
@@ -97,14 +98,14 @@ def expansion_warning(comp, rho: str, label: str) -> str | None:
     if params is not None:
         _, alpha, T_ref = params
         dT = max(abs(lo - T_ref), abs(hi - T_ref))
-        if hi - lo <= 1e-9 and dT <= 1e-9:
+        if hi - lo <= UNIFORM_T_TOL and dT <= UNIFORM_T_TOL:
             return None
         return (f"component '{comp.name}': ρ of '{label}' expands with T (α = {alpha:.3g}/K) "
                 f"but the geometry is not expanded: at ΔT = {dT:.3g} K from T_ref = "
                 f"{T_ref:.2f} K the box and its surfaces would be larger by α·ΔT = "
                 f"{alpha * dT:.2e}; the expanded matter would displace ambient, so an optical "
                 f"path of about (n − n_amb)·α·t·ΔT through a thickness t is missing")  # fmt: skip
-    if linear_in_T(rho) and hi - lo > 1e-9:
+    if linear_in_T(rho) and hi - lo > UNIFORM_T_TOL:
         return (f"component '{comp.name}': ρ of '{label}' is linear in T and T varies "
                 f"({format_range('T', lo, hi)}), but the geometry is not expanded")  # fmt: skip
     return None

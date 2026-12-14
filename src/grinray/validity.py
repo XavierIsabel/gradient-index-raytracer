@@ -40,6 +40,10 @@ from enum import IntFlag
 
 import numpy as np
 
+UNIFORM_GRAD_TOL = 1e-9  # 1/m: below this |∇n| (and the Hessian below the next) the
+UNIFORM_HESSIAN_TOL = 1e-6  # 1/m²: medium counts as uniform and closes a feature (check b)
+DEGENERATE_AREA = 1e-9  # launch quads smaller than this × the largest have no area (check c)
+
 
 class ValidityFlag(IntFlag):
     NONE = 0
@@ -87,7 +91,7 @@ class FeatureTracker:
         self.f_min = np.full(m, np.inf)  # smallest Fresnel distance of a significant feature
         self.s_feature = np.zeros(m)  # arc length where that feature ended
 
-    def update(self, idx, grad, hess, direction, ds, s_now, tracked, g_tol=1e-9, h_tol=1e-6):
+    def update(self, idx, grad, hess, direction, ds, s_now, tracked):
         """Accumulate one accepted step for rays ``idx``; close finished features.
 
         ``tracked`` marks points inside components. Only those can form
@@ -97,7 +101,9 @@ class FeatureTracker:
         proj = np.eye(3) - d[:, :, None] * d[:, None, :]
         g_perp = np.einsum("mij,mj->mi", proj, grad)
         h_perp = proj @ hess @ proj
-        uniform = (np.linalg.norm(grad, axis=1) < g_tol) & (np.abs(hess).max(axis=(1, 2)) < h_tol)
+        uniform = (np.linalg.norm(grad, axis=1) < UNIFORM_GRAD_TOL) & (
+            np.abs(hess).max(axis=(1, 2)) < UNIFORM_HESSIAN_TOL
+        )
         uniform |= ~tracked
         inside = ~uniform
         sel = idx[inside]
@@ -220,7 +226,9 @@ def analyze_crossings(
         areas = 0.5 * np.linalg.det(diags)  # signed quad area = det(diagonals) / 2
     launch = areas[0]
     scale = np.nanmax(np.abs(launch)) if np.any(np.isfinite(launch)) else 0.0
-    degenerate = ~(np.abs(launch) > 1e-9 * scale) if scale > 0 else np.ones_like(launch, bool)
+    degenerate = (
+        ~(np.abs(launch) > DEGENERATE_AREA * scale) if scale > 0 else np.ones_like(launch, bool)
+    )
     areas[0, degenerate] = np.nan
     plane_z = np.concatenate([[np.nan], np.asarray(checkpoint_z, float)])
 

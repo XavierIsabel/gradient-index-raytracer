@@ -14,6 +14,8 @@ from numpy.typing import ArrayLike
 from grinray.rays import RayBundle, orthonormal_frame, orthonormal_frames
 from grinray.workflow import Stage, fmt
 
+EDGE_TOL = 1e-12  # relative: rays exactly on a cone or aperture edge stay in despite rounding
+
 _SOURCE_ASSUMPTIONS = [
     "rays sampled on a deterministic structured grid (no randomness)",
     "angular samples weighted by cos³θ: uniform radiant intensity inside each cone",
@@ -35,7 +37,7 @@ def _angular_grid(half_angle: float, n: int):
     t = np.tan(half_angle) * np.linspace(-1.0, 1.0, n)
     ia, ib = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
     tx, ty = t[ia], t[ib]
-    keep = tx**2 + ty**2 <= np.tan(half_angle) ** 2 * (1 + 1e-12)
+    keep = tx**2 + ty**2 <= np.tan(half_angle) ** 2 * (1 + EDGE_TOL)
     ia, ib, tx, ty = ia[keep], ib[keep], tx[keep], ty[keep]
     cos3 = (1.0 + tx**2 + ty**2) ** -1.5
     return ia, ib, tx, ty, cos3
@@ -105,7 +107,7 @@ def collimated_beam(
     cu, cv = int(iu.max()) + 1, int(iv.max()) + 1  # rays per axis
     inside = np.ones((cu, cv), dtype=bool)
     if aperture == "circle":
-        inside[iu, iv] = su**2 + sv**2 <= (0.5 * width) ** 2 * (1 + 1e-12)
+        inside[iu, iv] = su**2 + sv**2 <= (0.5 * width) ** 2 * (1 + EDGE_TOL)
     if cu > 1 and cv > 1:  # cells between corner rays; kept when all four corners are
         cells = inside[:-1, :-1] & inside[1:, :-1] & inside[1:, 1:] & inside[:-1, 1:]
         share = np.zeros((cu, cv))

@@ -8,6 +8,8 @@ import numpy as np
 
 from grinray.workflow import Stage
 
+PARALLEL_TOL = 1e-12  # |up − (up·w) w| below this: 'up' is parallel to the axis
+
 
 @dataclass
 class RayBundle:
@@ -76,7 +78,7 @@ def orthonormal_frame(axis: np.ndarray, up: np.ndarray | None = None) -> tuple[n
         up = np.eye(3)[np.argmin(np.abs(w))]
     u = np.asarray(up, dtype=float) - np.dot(up, w) * w
     nu = np.linalg.norm(u)
-    if nu < 1e-12:
+    if nu < PARALLEL_TOL:
         raise ValueError("'up' vector is parallel to the axis")
     u = u / nu
     v = np.cross(w, u)

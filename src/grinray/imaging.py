@@ -27,6 +27,11 @@ from grinray.tubes import TubeStats, deposit, ray_families, tube_corners, tube_p
 from grinray.validity import ValidityFlag
 from grinray.workflow import Stage, fmt
 
+PLANE_MATCH_TOL = 1e-12  # m: a segment plane is the display plane within this distance
+STOP_SPAN_MIN = 1e-9  # m: the sampled extent of a stop's crossings, even for a point focus
+STOP_SAMPLES = 64  # stop check: transmission samples along each side of the crossed region
+STOP_OPEN = 0.5  # stop check: transmission above which a point counts as open
+
 
 @dataclass
 class Stop:
@@ -76,7 +81,7 @@ def segments(result: TraceResult, rays: RayBundle, planes_z) -> Segments:
     m = len(rays)
     states = np.full((m, len(planes_z), 6), np.nan)
     for k, z in enumerate(planes_z):
-        hit = np.flatnonzero(np.isclose(result.display_z, z, rtol=0, atol=1e-12))
+        hit = np.flatnonzero(np.isclose(result.display_z, z, rtol=0, atol=PLANE_MATCH_TOL))
         if hit.size == 0:
             raise ValueError(f"segment plane z = {z} was not recorded as a display plane")
         pos, mom = result.display_positions[hit[0]], result.display_momenta[hit[0]]
@@ -156,16 +161,16 @@ class StopCheck:
 
 
 def stop_check(stop: Stop, crossings: np.ndarray, wavelength: float,
-               median_deflection: float | None, n: int = 64) -> StopCheck:  # fmt: skip
+               median_deflection: float | None, n: int = STOP_SAMPLES) -> StopCheck:  # fmt: skip
     pts = crossings[np.isfinite(crossings[:, 0])]
     if len(pts) == 0:
         return StopCheck(stop.name, float("nan"), float("nan"), median_deflection, False)
     lo, hi = pts.min(axis=0), pts.max(axis=0)
-    span = np.maximum(hi - lo, 1e-9)  # a point focus still gets a (tiny) area
+    span = np.maximum(hi - lo, STOP_SPAN_MIN)
     gx, gy = np.meshgrid(np.linspace(lo[0], lo[0] + span[0], n),
                          np.linspace(lo[1], lo[1] + span[1], n))  # fmt: skip
     t = stop.factor(np.column_stack([gx.ravel(), gy.ravel()]))
-    width = float(np.sqrt(np.mean(t >= 0.5) * span[0] * span[1]))
+    width = float(np.sqrt(np.mean(t >= STOP_OPEN) * span[0] * span[1]))
     spread = wavelength / width if width > 0 else float("inf")
     flagged = bool(median_deflection is not None and median_deflection > 0
                    and spread > median_deflection)  # fmt: skip
@@ -174,6 +179,7 @@ def stop_check(stop: Stop, crossings: np.ndarray, wavelength: float,
 
 LOST_LIGHT_MAX = 0.1  # flag the image when more of the tubes' power than this was dropped
 MIN_TUBES = 20  # flag an image made of fewer tubes than this
+DISTORTED_TUBES_MAX = 0.01  # flag the image when more than this share of its tubes is distorted
 
 
 @dataclass
@@ -202,7 +208,7 @@ class Imaging:
             out.append(f"{self.effect.turned_back} rays travel backwards in z: stops may not be "
                        "applied correctly to them")  # fmt: skip
         st = self.tube_stats
-        if st and st.distorted > 0.01 * st.deposited:
+        if st and st.distorted > DISTORTED_TUBES_MAX * st.deposited:
             out.append(f"sensor image: {st.distorted} of {st.deposited} ray tubes are distorted "
                        "(self-intersecting or bent); use more rays")  # fmt: skip
         if st:
@@ -249,7 +255,7 @@ def _image(detector: Detector, res: TraceResult, factor: np.ndarray, bundle=None
 # --- check (f): image detail finer than the diffraction limit ---------------------------
 AIRY = 0.61  # Airy radius = 0.61 λ / NA
 IMAGING_RATIO = 0.25  # a family converges onto the sensor when ρ_s < this · θ_rms · L
-MIN_HITS = 3
+MIN_HITS = 3  # a family needs at least this many hits to have a spot size
 SUB_POWER = 0.10  # a sub-image holds at least this share of its family's power
 LINK_FACTOR = 3.0  # single-linkage length, in median nearest-neighbour distances
 
