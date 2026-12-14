@@ -592,9 +592,9 @@ def trace(
     world_lo, world_hi = _world_box(scene, rays, detector)
     opt = (options or TraceOptions()).resolved(float(np.linalg.norm(world_hi - world_lo)))
     lam = opt.wavelength
-    cps = np.sort(np.asarray(checkpoints if checkpoints is not None else [], dtype=float))
-    disp = np.sort(np.asarray(display_planes if display_planes is not None else [], dtype=float))
-    planes = np.concatenate([cps, disp])  # recorded alike; only cps feed the crossing check
+    checkpoint_z = np.sort(np.asarray(checkpoints if checkpoints is not None else [], dtype=float))
+    display_z = np.sort(np.asarray(display_planes if display_planes is not None else [], float))
+    planes = np.concatenate([checkpoint_z, display_z])  # recorded alike; checkpoints feed check c
 
     m = len(rays)
     state = _Rays.launch(scene, rays, len(planes), opt.h_max)
@@ -638,10 +638,10 @@ def trace(
         active = active[state.status[active] == RayStatus.ACTIVE]
     state.status[active] = RayStatus.MAX_ITERATIONS
 
-    n_cps = len(cps)
+    n_checkpoints = len(checkpoint_z)
     fresnel_ratio = features.ratio(state.s)
     flags, crossing = _validity_flags(
-        state, rays, cps, state.plane_positions[:n_cps], fresnel_ratio, opt
+        state, rays, checkpoint_z, state.plane_positions[:n_checkpoints], fresnel_ratio, opt
     )
     range_problems, range_bad = spans.problems(scene.components)
     flags[range_bad] |= ValidityFlag.STATE_RANGE
@@ -677,7 +677,9 @@ def trace(
         warnings.warn("; ".join(report.problems), ValidityWarning, stacklevel=2)
 
     elapsed = time.perf_counter() - t_start
-    workflow = _build_workflow(scene, rays, detector, opt, cps, report, state, elapsed, hits)
+    workflow = _build_workflow(
+        scene, rays, detector, opt, checkpoint_z, report, state, elapsed, hits
+    )
 
     return TraceResult(
         status=state.status,
@@ -694,37 +696,42 @@ def trace(
         fresnel_ratio=fresnel_ratio,
         flags=flags,
         hits=hits,
-        checkpoint_z=cps,
-        checkpoint_positions=state.plane_positions[:n_cps],
-        checkpoint_momenta=state.plane_momenta[:n_cps],
-        checkpoint_opl=state.plane_opl[:n_cps],
+        checkpoint_z=checkpoint_z,
+        checkpoint_positions=state.plane_positions[:n_checkpoints],
+        checkpoint_momenta=state.plane_momenta[:n_checkpoints],
+        checkpoint_opl=state.plane_opl[:n_checkpoints],
         crossing=crossing,
         report=report,
         options=opt,
         workflow=workflow,
-        display_z=disp,
-        display_positions=state.plane_positions[n_cps:],
-        display_momenta=state.plane_momenta[n_cps:],
+        display_z=display_z,
+        display_positions=state.plane_positions[n_checkpoints:],
+        display_momenta=state.plane_momenta[n_checkpoints:],
     )
 
 
-def _validity_flags(state: _Rays, rays, cps, cp_positions, fresnel_ratio, opt):
+def _validity_flags(state: _Rays, rays, checkpoint_z, checkpoint_positions, fresnel_ratio, opt):
     """Per-ray flags of checks a, b and c, and the crossing analysis (None without
     checkpoints or a structured launch grid)."""
     flags = np.zeros(len(rays), dtype=np.int64)
     flags[state.max_eta > opt.eta_max] |= ValidityFlag.SLOW_VARIATION
     flags[fresnel_ratio > 1.0] |= ValidityFlag.DIFFRACTION
     crossing = None
-    if len(cps) and rays.grid_index is not None:
+    if len(checkpoint_z) and rays.grid_index is not None:
         crossing = analyze_crossings(
-            rays.grid_index, rays.quad_axes, rays.origins, cps, cp_positions, opt.caustic_tol
+            rays.grid_index,
+            rays.quad_axes,
+            rays.origins,
+            checkpoint_z,
+            checkpoint_positions,
+            opt.caustic_tol,
         )
         flags[crossing.ray_crossing] |= ValidityFlag.RAY_CROSSING
         flags[crossing.ray_caustic] |= ValidityFlag.CAUSTIC
     return flags, crossing
 
 
-def _build_workflow(scene, rays, detector, opt, cps, report, state: _Rays, elapsed, hits):
+def _build_workflow(scene, rays, detector, opt, checkpoint_z, report, state: _Rays, elapsed, hits):
     """Assemble the self-description of this run (see ``grinray.workflow``)."""
     wf = Workflow()
     scene_key = scene.describe(wf, opt.wavelength)
@@ -783,7 +790,7 @@ def _build_workflow(scene, rays, detector, opt, cps, report, state: _Rays, elaps
         "leaving the world box stop. Checkpoint "
         "planes record positions by cubic Hermite interpolation without stopping the rays.",
         params={
-            "checkpoint planes z": ", ".join(fmt(float(z)) for z in cps) or "none",
+            "checkpoint planes z": ", ".join(fmt(float(z)) for z in checkpoint_z) or "none",
         },
         code="grinray.tracer.trace",
         stats={"ray fates": ", ".join(f"{v} {k}" for k, v in counts.items())},
