@@ -14,7 +14,10 @@ import warnings
 import numpy as np
 
 from grinray.component import Component
+from grinray.medium import ROOM_TEMPERATURE, STANDARD_PRESSURE
 from grinray.workflow import Stage, Workflow, fmt
+
+AMBIENT_MATCH_TOL = 1e-12  # a component's n_ambient must equal the scene's to this
 
 
 class ValidityWarning(UserWarning):
@@ -75,13 +78,13 @@ class Scene:
         self.blend_tol = blend_tol
         self.components: list[Component] = []
         self.notes: list[str] = []
-        self.T_ambient = 293.15  # K, set by spec.build
-        self.p_ambient = 101325.0  # Pa
+        self.T_ambient = ROOM_TEMPERATURE  # K, set by spec.build
+        self.p_ambient = STANDARD_PRESSURE  # Pa
 
     def add(self, component: Component) -> Component:
         if not isinstance(component, Component):
             raise TypeError(f"unsupported component {type(component).__name__}")
-        if abs(component.n_ambient - self.n_ambient) > 1e-12:
+        if abs(component.n_ambient - self.n_ambient) > AMBIENT_MATCH_TOL:
             raise ValueError("component n_ambient must equal the scene's n_ambient")
         _check_overlap(self, component)
         mismatch = component.face_mismatch()
@@ -109,7 +112,7 @@ class Scene:
                 workflow.add(st, after=prev, data="n_in(r)" if prev else "")
                 prev = st.key
             feeds.append((prev, "n, ∇n, H inside the box"))
-        caps = [f"{c.name}: faces h ≤ {fmt(c.ramp / 5, 'm')}" for c in self.components]
+        caps = [f"{c.name}: faces h ≤ {fmt(c.face_step, 'm')}" for c in self.components]
         scene = Stage(
             key="scene",
             title="Scene",
@@ -163,13 +166,8 @@ class Scene:
         return n, grad, hess
 
     def n(self, points):
+        """n at one point (3,) or at points (M, 3)."""
         return self.evaluate(np.atleast_2d(points))[0]
-
-    def grad_n(self, points):
-        return self.evaluate(np.atleast_2d(points))[1]
-
-    def hessian_n(self, points):
-        return self.evaluate(np.atleast_2d(points), hessian=True)[2]
 
     def step_regions(self) -> list[tuple[np.ndarray, np.ndarray, float]]:
         return [r for c in self.components for r in c.step_regions()]
@@ -190,7 +188,7 @@ class Scene:
                 out = ~ins
                 lo, hi = comp.bounds
                 cap[out] = np.minimum(cap[out], _box_entry_distance(r[out], d[out], lo, hi)
-                                      + comp.ramp / 5.0)  # fmt: skip
+                                      + comp.face_step)  # fmt: skip
         return cap
 
     def in_components(self, points: np.ndarray) -> np.ndarray:

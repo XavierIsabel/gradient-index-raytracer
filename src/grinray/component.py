@@ -35,6 +35,11 @@ from grinray.spline import CubicBSpline3D
 from grinray.state import ConstantScalar, StateScalar
 from grinray.workflow import Stage, fmt
 
+STEPS_PER_RAMP = 5  # a step inside a face ramp is at most ramp / 5: every ramp is resolved
+STEPS_PER_SAMPLE = 2  # inside sampled data a step is at most half a grid spacing
+DEFAULT_RAMP_SAMPLES = 4.0  # a grid's default face ramp: 4 grid spacings ...
+DEFAULT_RAMP_MAX = 0.25  # ... but at most a quarter of the box's smallest size
+
 _LL_ASSUMPTIONS = [
     ("K per species from its stated formula at the line's wavelength (and T, p)"),
     "species refractions add (Σ K_i ρ_i)",
@@ -165,8 +170,9 @@ class Component:
         spacing = np.broadcast_to(np.asarray(spacing, dtype=float), (3,))
         size = (np.array(values.shape) - 1) * spacing
         center = np.asarray(origin, dtype=float) + size / 2
-        if ramp is None:  # 4 grid spacings, but always inside the box
-            ramp = min(4.0 * float(spacing.max()), 0.25 * float(size.min()))
+        if ramp is None:
+            ramp = min(DEFAULT_RAMP_SAMPLES * float(spacing.max()),
+                       DEFAULT_RAMP_MAX * float(size.min()))  # fmt: skip
         data = SampledScalar(values, size, source="array")
         if k is None:
             return cls(center, size, ramp, n_ambient, index=data, name=name)
@@ -222,24 +228,28 @@ class Component:
                 fields += [f.T, f.p]
         return out
 
+    @property
+    def face_step(self) -> float:
+        """Largest step inside a face ramp (m)."""
+        return self.ramp / STEPS_PER_RAMP
+
     def step_regions(self) -> list[tuple[np.ndarray, np.ndarray, float]]:
-        """Face slabs (h ≤ ramp/5) and, for sampled data, the whole box (h ≤ dx/2).
-        Sharp components use ``local_step_cap`` instead of face slabs."""
+        """(lo, hi, largest step) boxes: the six face slabs (h ≤ ramp/5) and, for sampled
+        data, the whole box (h ≤ dx/2). Sharp components use ``local_step_cap`` instead of
+        face slabs."""
         out = []
-        if self.sharp:
-            spacings = [s.spacing.min() for s in self._scalars() if isinstance(s, SampledScalar)]
-            return [(self.lo, self.hi, 0.5 * float(min(spacings)))] if spacings else []
-        for a in range(3):
-            for side in (0, 1):
-                lo, hi = self.lo.copy(), self.hi.copy()
-                if side == 0:
-                    hi[a] = lo[a] + self.ramp
-                else:
-                    lo[a] = hi[a] - self.ramp
-                out.append((lo, hi, self.ramp / 5.0))
+        if not self.sharp:
+            for a in range(3):
+                for side in (0, 1):
+                    lo, hi = self.lo.copy(), self.hi.copy()
+                    if side == 0:
+                        hi[a] = lo[a] + self.ramp
+                    else:
+                        lo[a] = hi[a] - self.ramp
+                    out.append((lo, hi, self.face_step))
         spacings = [s.spacing.min() for s in self._scalars() if isinstance(s, SampledScalar)]
         if spacings:
-            out.append((self.lo, self.hi, 0.5 * float(min(spacings))))
+            out.append((self.lo, self.hi, float(min(spacings)) / STEPS_PER_SAMPLE))
         return out
 
     # --- index --------------------------------------------------------------
@@ -359,12 +369,12 @@ class Component:
     def local_step_cap(self, u: np.ndarray) -> np.ndarray | None:
         """Step limit for points inside the box, or None (box slabs suffice)."""
         if self.sharp:
-            return np.maximum(self.distance(u), self.ramp / 5.0)
+            return np.maximum(self.distance(u), self.face_step)
         if not self.distances:
             return None
         d = np.min([np.abs(np.nan_to_num(dist.evaluate(u, False)[0], nan=np.inf))
                     for dist in self.distances], axis=0)  # fmt: skip
-        return np.maximum(d - self.ramp, 0.0) + self.ramp / 5.0
+        return np.maximum(d - self.ramp, 0.0) + self.face_step
 
     def evaluate(self, points: ArrayLike, hessian: bool = False):
         """``(n, grad n, Hessian or None)`` at points inside the box."""
@@ -397,6 +407,7 @@ class Component:
         return n, g, h
 
     def n(self, points: ArrayLike) -> np.ndarray:
+        """n at one point (3,) or at points (M, 3)."""
         return self.evaluate(np.atleast_2d(points))[0]
 
     def face_mismatch(self, samples: int = 17) -> float:

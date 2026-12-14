@@ -17,6 +17,8 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 GAS_CONSTANT = 8.314462618  # J/(mol K)
+STANDARD_PRESSURE = 101325.0  # Pa, one standard atmosphere
+ROOM_TEMPERATURE = 293.15  # K (20 °C), the usual reference temperature of optical data
 
 
 def specific_refraction(n_ref: float, rho_ref: float) -> float:

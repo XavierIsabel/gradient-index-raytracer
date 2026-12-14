@@ -37,7 +37,7 @@ from grinray.expr import (
     free_names,
 )
 from grinray.imaging import Imaging, Segments, Stop, analyze, segment_planes, segments
-from grinray.medium import index_from_k_rho
+from grinray.medium import ROOM_TEMPERATURE, STANDARD_PRESSURE, index_from_k_rho
 from grinray.ranges import (
     FINE,
     GRID,
@@ -494,9 +494,9 @@ def _warn_if_thin(comp: Component, cs: ComponentSpec) -> None:
         b = compile_expression(cs.back).evaluate(u)[0]
     thick = b - f
     thick = thick[np.isfinite(thick) & (thick > 0)]
-    if thick.size and thick.min() < comp.ramp / 5:
+    if thick.size and thick.min() < comp.face_step:
         msg = (f"component '{comp.name}': the shape is thinner ({thick.min():.3g} m) than the "
-               f"smallest step near sharp surfaces (ramp/5 = {comp.ramp / 5:.3g} m): rays may "
+               f"smallest step near sharp surfaces (ramp/5 = {comp.face_step:.3g} m): rays may "
                "step over it unseen; reduce the face ramp")  # fmt: skip
         warnings.warn(msg, ValidityWarning, stacklevel=2)
         comp.warnings.append(msg)
@@ -526,7 +526,7 @@ def _shape_surfaces(cs: ComponentSpec, at: str, errors: list) -> list[str]:
 def _state_fields(owner, base_dir: Path, size, errors: list, at: str):
     """T and p fields of a component (or the ambient) as scalars of position."""
     out = []
-    for key, fallback in (("T", 293.15), ("p", 101325.0)):
+    for key, fallback in (("T", ROOM_TEMPERATURE), ("p", STANDARD_PRESSURE)):
         text, file = getattr(owner, key), getattr(owner, f"{key}_file", "")
         try:
             if file:
