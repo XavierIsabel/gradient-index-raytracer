@@ -1,4 +1,6 @@
-# gradient-index-raytracer
+# How does light bend through hot air and graded glass?
+
+`gradient-index-raytracer`
 
 ![Parallel rays curving inside a gradient-index rod and meeting at a focus behind it](docs/figures/grin_lens.png)
 
